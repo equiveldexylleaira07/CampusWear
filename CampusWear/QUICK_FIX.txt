@@ -1,0 +1,50 @@
+QUICK FIX FOR BUTTONS NOT WORKING
+====================================
+
+The issue is that the onclick handlers in index.php need to be updated.
+
+Please manually update these lines in index.php:
+
+LINE 25 - Change:
+<select onchange="applyCategory(this.value)" class="cat-select">
+TO:
+<select onchange="applyCategory(this.value, null)" class="cat-select">
+
+LINES 54-58 - Change all onclick handlers:
+FROM:
+<div onclick="applyCategory('all')" class="pill-btn active">All Items</div>
+<div onclick="applyCategory('academic')" class="pill-btn">Academic</div>
+<div onclick="applyCategory('non-academic')" class="pill-btn">Non-Academic</div>
+<div onclick="applyCategory('isc')" class="pill-btn">ISC</div>
+<div onclick="applyCategory('fav')" class="pill-btn pill-fav"><i class="fas fa-star me-1"></i> Favorites</div>
+
+TO:
+<div onclick="applyCategory('all', this)" class="pill-btn active">All Items</div>
+<div onclick="applyCategory('academic', this)" class="pill-btn">Academic</div>
+<div onclick="applyCategory('non-academic', this)" class="pill-btn">Non-Academic</div>
+<div onclick="applyCategory('isc', this)" class="pill-btn">ISC</div>
+<div onclick="applyCategory('fav', this)" class="pill-btn pill-fav"><i class="fas fa-star me-1"></i> Favorites</div>
+
+LINE 278-293 - Replace the script section at the end with:
+<script>
+    // Define merchandiseData globally before loading other scripts
+    const merchandiseData = <?php echo json_encode($merchandise); ?>;
+    let currentPurchaseData = {};
+    let currentPriceNumeric = 0;
+</script>
+<script src="assets/js/main.js"></script>
+<script src="assets/js/ai-assistant.js"></script>
+<script>
+    // Load favorites on page load after all scripts are loaded
+    <?php if (isset($_SESSION['user'])): ?>
+    document.addEventListener('DOMContentLoaded', function() {
+        if (typeof loadFavorites === 'function') {
+            loadFavorites();
+        }
+    });
+    <?php endif; ?>
+</script>
+</body>
+</html>
+
+After making these changes, refresh the page and all buttons should work!
